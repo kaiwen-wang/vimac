@@ -88,7 +88,7 @@ class ElementTree {
             return false
         }
         
-        return isActionable(element) || isRowWithoutHintableChildren(element)
+        return element.isInteractive || isActionable(element) || isRowWithoutHintableChildren(element)
     }
     
     private func isActionable(_ element: Element) -> Bool {

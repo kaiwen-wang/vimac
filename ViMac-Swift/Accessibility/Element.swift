@@ -16,6 +16,7 @@ class Element {
     let role: String
     
     var clippedFrame: NSRect?
+    var isInteractive = false
     
     static func initialize(rawElement: AXUIElement) -> Element? {
         let uiElement = UIElement.init(rawElement)
@@ -44,5 +45,9 @@ class Element {
     
     func setClippedFrame(_ clippedFrame: NSRect) {
         self.clippedFrame = clippedFrame
+    }
+
+    func setInteractive() {
+        self.isInteractive = true
     }
 }

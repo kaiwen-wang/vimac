@@ -42,6 +42,12 @@ class TraverseSearchPredicateCompatibleWebAreaElementService : TraverseElementSe
             let clipBounds = elementClipBounds().intersection(child.frame)
             if (!clipBounds.isEmpty) {
                 child.setClippedFrame(clipBounds)
+                // Chromium no longer reports AXPress on web elements, but the search keys already
+                // limit results to interactive elements. Images still need a real action, otherwise
+                // every image inside a link gets its own hint.
+                if child.role != "AXImage" {
+                    child.setInteractive()
+                }
                 visibleChildren.append(child)
             }
         }
