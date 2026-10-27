@@ -37,6 +37,8 @@ class HintsViewController: NSViewController {
             .map { renderHint($0) }
             .compactMap({ $0 })
 
+        separateOverlappingHints(self.hintViews)
+
         for hintView in self.hintViews {
             self.view.addSubview(hintView)
         }
@@ -65,6 +67,24 @@ class HintsViewController: NSViewController {
             self.view.addSubview(hintView)
         }
         self.hintViews = shuffledHintViews
+    }
+
+    // nudge hints rightwards so labels of nearby elements don't overlap.
+    // clicks use the element's frame, so moving the label is safe.
+    private func separateOverlappingHints(_ hintViews: [HintView]) {
+        var placedFrames: [NSRect] = []
+        let sorted = hintViews.sorted {
+            ($0.frame.origin.y, $0.frame.origin.x) < ($1.frame.origin.y, $1.frame.origin.x)
+        }
+        for hintView in sorted {
+            var frame = NSRect(origin: hintView.frame.origin, size: hintView.intrinsicContentSize)
+            for _ in 0..<10 {
+                guard let overlapping = placedFrames.first(where: { $0.intersects(frame) }) else { break }
+                frame.origin.x = overlapping.maxX + 1
+            }
+            hintView.frame.origin = frame.origin
+            placedFrames.append(frame)
+        }
     }
 
     // are you changing the location where hints are rendered?
