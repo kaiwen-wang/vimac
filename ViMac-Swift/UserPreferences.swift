@@ -99,7 +99,7 @@ struct UserPreferences {
             typealias T = String
             
             static var key = "HintCharacters"
-            static var defaultValue = "sadfjklewcmpgh"
+            static var defaultValue = "asghjklexcuin"
             
             static func isValid(value characters: String) -> Bool {
                 let minAllowedCharacters = 6

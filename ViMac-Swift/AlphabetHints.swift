@@ -18,13 +18,14 @@ class AlphabetHints {
         
         var hints = [""]
         var offset = 0
-        while hints.count - offset < linkCount || hints.count == 1 {
+        // Hints never repeat a character, so stop once the next hint to expand already uses every character.
+        while (hints.count - offset < linkCount || hints.count == 1) && hints[offset].count < hintCharacters.count {
             let hint = hints[offset]
             offset += 1
-            for allowedCharacter in hintCharacters {
+            for allowedCharacter in hintCharacters where !hint.contains(allowedCharacter) {
                 hints.append(String(allowedCharacter) + hint)
             }
         }
-        return Array(hints[offset...offset+linkCount-1]).sorted().map { String($0.reversed()) }.map { $0.uppercased() }
+        return Array(hints[offset...].prefix(linkCount)).sorted().map { String($0.reversed()) }.map { $0.uppercased() }
     }
 }
