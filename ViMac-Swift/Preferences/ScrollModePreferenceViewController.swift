@@ -17,19 +17,19 @@ final class ScrollKeyCaptureField: NSView {
         super.init(frame: .zero)
 
         wantsLayer = true
-        layer?.cornerRadius = 6
+        layer?.cornerRadius = 5
         translatesAutoresizingMaskIntoConstraints = false
 
         keyLabel.alignment = .center
-        keyLabel.font = .systemFont(ofSize: 18, weight: .medium)
+        keyLabel.font = .systemFont(ofSize: 13)
         keyLabel.translatesAutoresizingMaskIntoConstraints = false
         addSubview(keyLabel)
 
         NSLayoutConstraint.activate([
             keyLabel.centerXAnchor.constraint(equalTo: centerXAnchor),
             keyLabel.centerYAnchor.constraint(equalTo: centerYAnchor),
-            widthAnchor.constraint(equalToConstant: 56),
-            heightAnchor.constraint(equalToConstant: 44),
+            widthAnchor.constraint(equalToConstant: 44),
+            heightAnchor.constraint(equalToConstant: 22),
         ])
 
         updateAppearance()
@@ -102,7 +102,7 @@ final class ScrollKeyCaptureField: NSView {
     func setInvalid(_ invalid: Bool) {
         if invalid {
             layer?.borderColor = NSColor.systemRed.cgColor
-            layer?.borderWidth = 2
+            layer?.borderWidth = 1.5
         } else {
             updateAppearance()
         }
@@ -112,7 +112,7 @@ final class ScrollKeyCaptureField: NSView {
         layer?.backgroundColor = NSColor.controlBackgroundColor.cgColor
         if isRecording {
             layer?.borderColor = NSColor.controlAccentColor.cgColor
-            layer?.borderWidth = 2
+            layer?.borderWidth = 1.5
         } else {
             layer?.borderColor = NSColor.separatorColor.cgColor
             layer?.borderWidth = 1
@@ -169,18 +169,26 @@ final class ScrollModePreferenceViewController: NSViewController, PreferencePane
         let scrollKeysLabel = NSTextField(labelWithString: "Scroll Keys:")
         let keysView = buildScrollKeysView()
         grid.addRow(with: [scrollKeysLabel, keysView])
-        grid.cell(for: scrollKeysLabel)!.yPlacement = .top
+        // Same font size as the key text, so centering lines up their baselines.
+        grid.cell(for: scrollKeysLabel)!.yPlacement = .none
+        scrollKeysLabel.centerYAnchor.constraint(equalTo: captureFields[0].centerYAnchor).isActive = true
 
         let scrollKeysHint = NSTextField(wrappingLabelWithString: "Click a box and press a key to rebind it. Press Escape to cancel.")
         scrollKeysHint.font = .labelFont(ofSize: 11)
         scrollKeysHint.textColor = .secondaryLabelColor
+        // Without a fixed wrap width the label can report a much taller size than it needs, leaving a gap above the button.
+        scrollKeysHint.preferredMaxLayoutWidth = keysView.fittingSize.width
         grid.addRow(with: [NSGridCell.emptyContentView, scrollKeysHint])
 
         let resetButton = NSButton(title: "Reset to Defaults", target: self, action: #selector(onResetToDefaults))
         resetButton.bezelStyle = .rounded
         grid.addRow(with: [NSGridCell.emptyContentView, resetButton])
 
-        grid.addRow(with: [])
+        // Spacer: takes any extra height so the sensitivity and reverse-scroll settings stay at the bottom.
+        let spacer = NSView()
+        spacer.setContentHuggingPriority(.init(1), for: .vertical)
+        spacer.heightAnchor.constraint(greaterThanOrEqualToConstant: 12).isActive = true
+        grid.addRow(with: [spacer])
 
         let scrollSensitivityLabel = NSTextField(labelWithString: "Scroll Sensitivity:")
         scrollSensitivityView = NSSlider()

@@ -76,13 +76,19 @@ class BindingsPreferenceViewController: NSViewController, PreferencePane, NSText
         
         let hintModeShortcutLabel = NSTextField(labelWithString: "Hint Mode Shortcut:")
         hintModeShortcut = MASShortcutView()
+        hintModeShortcut.shortcutValidator = GlobalShortcutValidator()
         hintModeShortcut.associatedUserDefaultsKey = KeyboardShortcuts.shared.hintModeShortcutKey
         grid.addRow(with: [hintModeShortcutLabel, hintModeShortcut])
         
         let scrollModeShortcutLabel = NSTextField(labelWithString: "Scroll Mode Shortcut:")
         scrollModeShortcut = MASShortcutView()
+        scrollModeShortcut.shortcutValidator = GlobalShortcutValidator()
         scrollModeShortcut.associatedUserDefaultsKey = KeyboardShortcuts.shared.scrollModeShortcutKey
         grid.addRow(with: [scrollModeShortcutLabel, scrollModeShortcut])
+
+        let resetShortcutsButton = NSButton(title: "Reset to Defaults", target: self, action: #selector(onResetShortcutsClick))
+        resetShortcutsButton.bezelStyle = .rounded
+        grid.addRow(with: [NSGridCell.emptyContentView, resetShortcutsButton])
         
         grid.addRow(with: [])
         grid.addRow(with: [])
@@ -154,6 +160,11 @@ class BindingsPreferenceViewController: NSViewController, PreferencePane, NSText
     @objc private func onHoldSpaceToActivateHintModeCheckboxClick() {
         let enabled = holdSpaceToActivateHintModeCheckbox.state == .on
         UserDefaultsProperties.holdSpaceHintModeActivationEnabled.write(enabled)
+    }
+    
+    @objc private func onResetShortcutsClick() {
+        hintModeShortcut.shortcutValue = KeyboardShortcuts.shared.defaultHintShortcut
+        scrollModeShortcut.shortcutValue = KeyboardShortcuts.shared.defaultScrollShortcut
     }
     
     @objc private func onHintModeKeySequenceCheckboxClick() {

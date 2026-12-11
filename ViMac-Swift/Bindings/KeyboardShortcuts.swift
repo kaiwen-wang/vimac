@@ -51,3 +51,12 @@ class KeyboardShortcuts {
         }
     }
 }
+
+/// Vimac's shortcuts are global, so a clash with one of Vimac's own menu items doesn't matter.
+/// The default validator also ignores the Globe key, so it mistakes ⌃F for the system's
+/// Window > Fill item (Globe-⌃F) and refuses it. Shortcuts the system uses are still refused.
+class GlobalShortcutValidator: MASShortcutValidator {
+    override func isShortcut(_ shortcut: MASShortcut!, alreadyTakenIn menu: NSMenu!, explanation: AutoreleasingUnsafeMutablePointer<NSString?>!) -> Bool {
+        return false
+    }
+}
