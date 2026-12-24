@@ -69,7 +69,7 @@ class ScrollModeActiveScrollAreaViewController: NSViewController {
     private func observeKeyDown() -> Disposable {
         return inputListener.keyDownEvents.bind(onNext: { [weak self] event in
             guard let self = self else { return }
-            guard let characters = event.characters else { return }
+            guard let characters = self.scrollCharacters(for: event) else { return }
             
             for c in characters {
                 if self.heldScrollKeys.contains(where: { $0.0 == c }) {
@@ -93,6 +93,16 @@ class ScrollModeActiveScrollAreaViewController: NSViewController {
         })
     }
     
+    /// Caps Lock makes `characters` uppercase ("J"), which would match the
+    /// Shift+J half-page binding instead of the "j" smooth-scroll binding.
+    /// `charactersIgnoringModifiers` ignores Caps Lock but still honours Shift.
+    private func scrollCharacters(for event: NSEvent) -> String? {
+        if event.modifierFlags.contains(.capsLock) {
+            return event.charactersIgnoringModifiers
+        }
+        return event.characters
+    }
+    
     @objc private func onTimeout() {
         self.resetInputState()
     }
@@ -106,7 +116,7 @@ class ScrollModeActiveScrollAreaViewController: NSViewController {
     private func observeKeyUp() -> Disposable {
         return inputListener.keyUpEvents.bind(onNext: { [weak self] event in
             guard let self = self else { return }
-            guard let characters = event.characters else { return }
+            guard let characters = self.scrollCharacters(for: event) else { return }
             
             for c in characters {
                 self.heldScrollKeys.removeAll(where: { $0.0 == c })
