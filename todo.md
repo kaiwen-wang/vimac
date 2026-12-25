@@ -11,6 +11,11 @@ make vimac hotkeys consistent on page, So for example when you are um on a page 
 
 
 for some reason keeapassxc menu cion doesnt draw tag
+<!-- researched, not fixed: docs/menubar-extras-missing-hint-tag.md
+     intermittent; tag drew fine when tested. leading suspect is the 50ms AX
+     timeout in QueryMenuBarExtrasService vs Qt's lazy a11y tree (kAXErrorCannotComplete).
+     secondary: Hidden Bar pushes items to negative x so tags render off-screen. -->
+
 
 
 
